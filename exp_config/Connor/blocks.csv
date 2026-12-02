@@ -1,0 +1,8 @@
+attribute,block0,block1,block2,block3,block4
+label,practice,feature_LL,conjunction_HL,feature_HL,conjunction_LL
+conditions,feature,feature,conjunction,feature,conjunction
+n_trials_per_cond,1,1,1,1,1
+group,none,none,none,none,none
+intro_text,This is a practice block. Find the red squares.,"In this block, you need to find the red squares and blue squares while remembering this number: 2".,"In this block, you need to find the red squares and blue traingles while remembering this number: 1234".,"In this block, you need to find the red squares and blue squares while remembering this number: 1234".,"In this block, you need to find the red squares and blue triangles while remembering this number: 2"
+outro_text,Now you will complete the real trials.,This block is complete. Take a break!.,This block is complete.Take a break!.,This block is complete.Take a break!,This block is complete.
+practice,none,none,none,none,none
