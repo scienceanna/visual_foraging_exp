@@ -295,14 +295,10 @@ class Trial():
         if self.bkgrnd == "noise":
             self.img_stim.draw()
             exp_settings.win.flip()
-            # method 1
-            #self.imageNameBg = exp_settings.data_folder + str(exp_settings.p_id) + "_" + str(self.block) + "_" + str(self.condition["label"].iloc[0]) + "_" + str(self.n) + "_background.png"
-            #im_bg = ImageGrab.grab()
-            #im_bg.save(self.imageNameBg, 'png')
-            # method 2
-            self.imageNameBg = str(exp_settings.p_id) + "_" + str(self.block) + "_" + str(self.condition["label"].iloc[0]) + "_" + str(self.n) + "_background"
-            exp_settings.win.getMovieFrame()
-            exp_settings.win.saveMovieFrames(str(exp_settings.data_folder + self.imageNameBg + '.png'))
+            if exp_settings.screenshot == "screenshot":
+                self.imageNameBg = str(exp_settings.p_id) + "_" + str(self.block) + "_" + str(self.condition["label"].iloc[0]) + "_" + str(self.n) + "_background"
+                exp_settings.win.getMovieFrame()
+                exp_settings.win.saveMovieFrames(str(exp_settings.data_folder + self.imageNameBg + '.png'))
             self.img_stim.draw()
         
         # do we want a line?

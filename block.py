@@ -2,13 +2,17 @@ import random
 from trial import *
 
 class Block():
-    def __init__(self, label, condition_labels, n_trials_per_cond, group, intro_text, outro_text, practice, es):
+    def __init__(self, label, condition_labels, n_trials_per_cond, group, intro_text, number_text, outro_text, practice, es, response_file, response_column):
         
         self.label = label
         self.intro_text = intro_text
+        self.number_text = number_text
         self.outro_text = outro_text
         self.block_found = 0
         self.block_score = 0
+        self.response_text = ''
+        self.response_file = response_file
+        self.response_column = response_column
         self.practice = practice
         # a flag for block completion
         self.block_complete = False
@@ -46,6 +50,7 @@ class Block():
                     pblk.run(es)
 
         self.display_intro_block(es)
+        self.display_number_to_remember(es)
 
         for trial in self.trials:
             
@@ -57,7 +62,8 @@ class Block():
                 es.fixation.draw()
                 es.win.flip()
                 # Press before beginning (or do we want a specific wait time?)
-                event.waitKeys(keyList=['space'])
+                #event.waitKeys(keyList=['space'])
+                core.wait(2)
                 final_found, final_score, self.block_complete = trial.run(es, self.block_score, self.block_complete)
                 self.block_found = self.block_found + final_found
                 self.block_score = self.block_score + final_score
@@ -67,7 +73,7 @@ class Block():
                     trial.complete = True
                 
 
-
+        self.give_response(es)
         self.display_outro_block(es)
 
     def display_intro_block(self, es):
@@ -77,6 +83,37 @@ class Block():
 
         es.win.flip()
         event.waitKeys(keyList=['space'])
+        es.win.flip()
+        
+    def display_number_to_remember(self, es):
+
+        number_text = visual.TextStim(es.win, self.number_text, units = 'pix', height = 32)
+        number_text.draw()
+
+        es.win.flip()
+        core.wait(1)
+        es.win.flip()
+        
+    def give_response(self, es):
+
+        #response_text = visual.TextStim(es.win, "Please type the number you remember", units = 'pix', height = 32)
+        #response_text.draw()
+        
+        textstimlike=visual.TextBox2(
+        win=es.win,
+        text='',
+        editable = True)
+        
+        while True:
+            textstimlike.draw()
+            es.win.flip()
+            keys = event.getKeys()
+            
+            if 'return' in keys:
+                self.response_text = textstimlike.text.replace('\r', '').replace('\n', '')
+                es.save_block_response(self.response_file, self.response_column, self.response_text)
+                break
+        
         es.win.flip()
 
     def display_outro_block(self, es):

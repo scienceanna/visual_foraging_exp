@@ -189,11 +189,13 @@ class Experiment():
             if os.path.isfile(self.exp_folder+"pblocks.csv"):
                 block_file = pd.read_csv(self.exp_folder+"pblocks.csv")
                 # save block file
-                block_file.to_csv(self.data_folder + self.fileName + '_pblocks.csv')
+                output_file = self.data_folder + self.fileName + '_pblocks.csv'
+                block_file.to_csv(output_file, index=False)
         else:
             block_file = pd.read_csv(self.exp_folder+"blocks.csv")
             # save block file
-            block_file.to_csv(self.data_folder + self.fileName + '_blocks.csv')
+            output_file = self.data_folder + self.fileName + '_blocks.csv'
+            block_file.to_csv(output_file, index=False)
 
         block_file = block_file.set_index("attribute").T
 
@@ -203,7 +205,7 @@ class Experiment():
         blocks_two = []
 
         for blk in range(n_blocks):
-            block = Block(block_file["label"].iloc[blk], block_file["conditions"].iloc[blk], block_file["n_trials_per_cond"].iloc[blk], block_file["group"].iloc[blk], block_file["intro_text"].iloc[blk], block_file["outro_text"].iloc[blk], block_file["practice"].iloc[blk], self)
+            block = Block(block_file["label"].iloc[blk], block_file["conditions"].iloc[blk], block_file["n_trials_per_cond"].iloc[blk], block_file["group"].iloc[blk], block_file["intro_text"].iloc[blk], block_file["number_text"].iloc[blk], block_file["outro_text"].iloc[blk], block_file["practice"].iloc[blk], self, output_file, block_file.index[blk])
             
             if self.block_style == "counter_balanced":
                 if block_file["group"].iloc[blk] == "1":
@@ -232,6 +234,15 @@ class Experiment():
                     blocks = blocks + blocks_two + blocks_one
                 
         return(blocks)
+
+    def save_block_response(self, output_file, block_column, response_text):
+
+        block_file = pd.read_csv(output_file).set_index("attribute")
+        if "response_text" not in block_file.index:
+            block_file.loc["response_text"] = ""
+
+        block_file.loc["response_text", block_column] = response_text
+        block_file.to_csv(output_file, index=True, index_label="attribute")
         
     def display_intro_exp(self):
         intro_text_expt = visual.TextStim(self.win, self.intro_expt, units = 'pix', height = 32)
