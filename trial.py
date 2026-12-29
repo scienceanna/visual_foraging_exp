@@ -318,8 +318,18 @@ class Trial():
         
         # now we want to save the item info (after everything is in correct place)
         for ii in self.items:
-            
-            exp_settings.dataFileStim.write(str(exp_settings.p_id) + "," + str(self.block) + "," + str(self.condition["label"].iloc[0]) + "," + str(self.n) + "," + str(self.attempts) + "," + str(ii.id) + "," + str(self.class_types[ii.item_class]) + "," + str(ii.x) + "," + str(ii.y) + "," + str(ii.offset) + '\n')
+            exp_settings.dataStimWriter.writerow([
+                exp_settings.p_id,
+                self.block,
+                self.condition["label"].iloc[0],
+                self.n,
+                self.attempts,
+                ii.id,
+                self.class_types[ii.item_class],
+                ii.x,
+                ii.y,
+                ii.offset,
+            ])
 
         for ii in self.items:  
             ii.update_autoDraw(True)
@@ -472,8 +482,22 @@ class Trial():
                         self.update_score(self.condition, ii, es)
 
                 # add info to log
-                # person, block, condition, trial, attempt, id, found, score, item_class, x, y, rt
-                es.dataFile.write(str(es.p_id) + "," + str(self.block) + "," + str(self.condition["label"].iloc[0]) + "," + str(self.n) + "," + str(self.attempts) + "," + str(ii.id) + "," + str(self.n_found) + "," + str(self.score) + "," + str(self.class_types[ii.item_class]) + "," + str(ii.x) + "," + str(ii.y) + "," + str(ii.offset) + "," + str(current_time) + '\n')
+                # person, block, condition, trial, attempt, id, found, score, item_class, x, y, offset, rt
+                es.dataWriter.writerow([
+                    es.p_id,
+                    self.block,
+                    self.condition["label"].iloc[0],
+                    self.n,
+                    self.attempts,
+                    ii.id,
+                    self.n_found,
+                    self.score,
+                    self.class_types[ii.item_class],
+                    ii.x,
+                    ii.y,
+                    ii.offset,
+                    current_time,
+                ])
         
         return keep_going  
 
@@ -495,12 +519,12 @@ class Trial():
                 lineWidth = 5, lineColor = "white")
             self.line.autoDraw = True
 
-        elif "circle" in self.condition["display_line"][0]:
+        elif "circle" in self.condition["display_line"].iloc[0]:
 
             # extract radius
             number_str = ""
 
-            for char in self.condition["display_line"][0]:
+            for char in self.condition["display_line"].iloc[0]:
               if char.isdigit():
                 number_str += char
 

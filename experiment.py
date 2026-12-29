@@ -1,4 +1,5 @@
 # import some libraries from PsychoPy
+import csv
 from psychopy.event import Mouse
 from psychopy.hardware import keyboard
 import pandas as pd
@@ -35,13 +36,15 @@ class Experiment():
         
         # this tracks the behaviour. I.e., the items that were selected
         # this corresponds to d$found in the FoMo import code
-        self.dataFile = open(self.data_folder + self.fileName+'_found.csv', 'w') 
-        self.dataFile.write('person,block,condition,trial,attempt,id,found,score,item_class,x,y,offset,rt\n') 
-        
+        self.dataFile = open(self.data_folder + self.fileName+'_found.csv', 'w', newline='')
+        self.dataWriter = csv.writer(self.dataFile, lineterminator='\n')
+        self.dataWriter.writerow(['person', 'block', 'condition', 'trial', 'attempt', 'id', 'found', 'score', 'item_class', 'x', 'y', 'offset', 'rt'])
+
         # this stores information on the stimulus (including items that were never selected)
         # this corresponds to d$stim in the FoMo import code
-        self.dataFileStim = open(self.data_folder + self.fileName+'_stim.csv', 'w')
-        self.dataFileStim.write('person,block,condition,trial,attempt,id,item_class,x,y,offset\n') # this is d$stim
+        self.dataFileStim = open(self.data_folder + self.fileName+'_stim.csv', 'w', newline='')
+        self.dataStimWriter = csv.writer(self.dataFileStim, lineterminator='\n')
+        self.dataStimWriter.writerow(['person', 'block', 'condition', 'trial', 'attempt', 'id', 'item_class', 'x', 'y', 'offset']) # this is d$stim
         
         # import exp config - this is saved in a csv
         self.import_exp_config()
@@ -66,6 +69,8 @@ class Experiment():
         self.blocks = self.get_blocks(False)
         if os.path.isfile(self.exp_folder+"pblocks.csv"):
             self.pblocks = self.get_blocks(practice = True)
+        else:
+            self.pblocks = []
 
         # set up eye tracking, if using
         if self.track_eyes == "track":
@@ -151,7 +156,7 @@ class Experiment():
                 # make sure mouse is visible
                 self.win.mouseVisible = True
 
-            print("about to run block " + block.label)
+            print("about to run block " + str(block.label))
             # run the block    
             block.run(self)
         
@@ -183,15 +188,47 @@ class Experiment():
         print("----- found", len(conditions.index), " conditions")
         return(conditions)
 
+    def _build_default_blocks_df(self, default_n_trials = 2):
+        # Default to one block per condition when blocks.csv is absent
+        attributes = [
+            "label",
+            "conditions",
+            "n_trials_per_cond",
+            "group",
+            "intro_text",
+            "outro_text",
+            "practice",
+        ]
+        table = {"attribute": attributes}
+        for idx, cond_label in enumerate(self.conditions["label"]):
+            cond_label_str = str(cond_label)
+            table[f"block{idx}"] = [
+                cond_label_str,
+                cond_label_str,
+                str(default_n_trials),
+                "none",
+                f"In this block, complete the {cond_label_str} trials. Press space to begin.",
+                "This block is complete. Press space to continue.",
+                "none",
+            ]
+        return pd.DataFrame(table)
+
     def get_blocks(self, practice, default_n_trials = 2): 
 
         if practice == True:
-            if os.path.isfile(self.exp_folder+"pblocks.csv"):
-                block_file = pd.read_csv(self.exp_folder+"pblocks.csv")
-                # save block file
-                block_file.to_csv(self.data_folder + self.fileName + '_pblocks.csv')
+            pblocks_path = self.exp_folder + "pblocks.csv"
+            if not os.path.isfile(pblocks_path):
+                return []
+            block_file = pd.read_csv(pblocks_path)
+            # save block file
+            block_file.to_csv(self.data_folder + self.fileName + '_pblocks.csv')
         else:
-            block_file = pd.read_csv(self.exp_folder+"blocks.csv")
+            blocks_path = self.exp_folder + "blocks.csv"
+            if os.path.isfile(blocks_path):
+                block_file = pd.read_csv(blocks_path)
+            else:
+                print("blocks.csv not found, defaulting to one block per condition")
+                block_file = self._build_default_blocks_df(default_n_trials)
             # save block file
             block_file.to_csv(self.data_folder + self.fileName + '_blocks.csv')
 

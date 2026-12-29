@@ -16,7 +16,7 @@ class Block():
         n_trials_per_cond = int(n_trials_per_cond)
 
         # we need to split up conditions (each block may contain multiple!)
-        self.condition_labels = condition_labels.split("-")
+        self.condition_labels = str(condition_labels).split("-")
         
         # now, we need to go get the conditions that match the condition labels
         self.conditions = es.conditions[es.conditions["label"].isin(self.condition_labels)]
